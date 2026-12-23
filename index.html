@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,8 +14,8 @@
     html, body {
         width: 100%;
         height: 100%;
-        background-color: #050505;
-        color: #b8b8b8;
+        background-color: #000000;
+        color: #c8c8c8;
         font-family: 'Courier New', Courier, monospace;
         overflow-x: hidden;
     }
@@ -28,26 +28,7 @@
         position: relative;
     }
 
-    /* Scanline overlay */
-    body::after {
-        content: "";
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 9999;
-        background: repeating-linear-gradient(
-            to bottom,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        );
-    }
-
-    /* Vignette overlay */
+    /* Subtle vignette for depth, keeping the background pure black */
     body::before {
         content: "";
         position: fixed;
@@ -56,11 +37,11 @@
         width: 100%;
         height: 100%;
         pointer-events: none;
-        z-index: 9998;
+        z-index: 1;
         background: radial-gradient(
             ellipse at center,
-            transparent 40%,
-            rgba(0, 0, 0, 0.75) 100%
+            transparent 45%,
+            rgba(0, 0, 0, 0.85) 100%
         );
     }
 
@@ -71,20 +52,27 @@
         justify-content: center;
         text-align: center;
         width: 100%;
-        max-width: 720px;
+        max-width: 760px;
         padding: 40px 24px;
-        animation: fadeIn 1.2s ease-in-out;
+        position: relative;
+        z-index: 2;
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 1.2s ease, transform 1.2s ease;
     }
 
     .stage.active {
         display: flex;
+        opacity: 1;
+        transform: translateY(0);
     }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
+    .stage.fading-out {
+        opacity: 0;
+        transform: translateY(-10px);
     }
 
+    /* Slow continuous rotation of the serpent */
     @keyframes spinSlow {
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
@@ -92,562 +80,534 @@
 
     @keyframes shake {
         0%, 100% { transform: translateX(0); }
-        10% { transform: translateX(-8px); }
-        20% { transform: translateX(8px); }
-        30% { transform: translateX(-6px); }
-        40% { transform: translateX(6px); }
-        50% { transform: translateX(-4px); }
-        60% { transform: translateX(4px); }
+        10% { transform: translateX(-6px); }
+        20% { transform: translateX(6px); }
+        30% { transform: translateX(-4px); }
+        40% { transform: translateX(4px); }
+        50% { transform: translateX(-3px); }
+        60% { transform: translateX(3px); }
         70% { transform: translateX(-2px); }
         80% { transform: translateX(2px); }
         90% { transform: translateX(-1px); }
     }
 
     .shake {
-        animation: shake 0.5s ease-in-out;
+        animation: shake 0.45s ease-in-out;
     }
 
-    @keyframes pulseGlow {
-        0%, 100% { filter: drop-shadow(0 0 6px rgba(197, 160, 89, 0.25)); }
-        50% { filter: drop-shadow(0 0 14px rgba(197, 160, 89, 0.55)); }
-    }
-
+    /* ===================== OUROBOROS SVG LOGO ===================== */
     .ouroboros-logo {
-        width: 180px;
-        height: 180px;
-        margin-bottom: 28px;
-        animation: spinSlow 24s linear infinite, pulseGlow 4s ease-in-out infinite;
+        width: 260px;
+        height: 260px;
+        margin-bottom: 36px;
+        animation: spinSlow 40s linear infinite;
+        filter: drop-shadow(0 0 8px rgba(200, 200, 200, 0.12));
+        transition: filter 1s ease;
     }
 
     .ouroboros-logo svg {
         width: 100%;
         height: 100%;
         display: block;
+        overflow: visible;
     }
 
-    h1.title {
-        font-size: 2.4rem;
-        letter-spacing: 0.45em;
-        color: #c5a059;
-        font-weight: 400;
-        text-transform: uppercase;
-        margin-bottom: 18px;
-        text-shadow: 0 0 18px rgba(197, 160, 89, 0.35);
-    }
-
-    .subtitle {
-        font-size: 0.85rem;
-        letter-spacing: 0.3em;
-        color: #6a6a6a;
-        text-transform: uppercase;
-        margin-bottom: 30px;
-    }
-
-    .philosophy {
-        font-size: 0.95rem;
-        line-height: 1.9;
-        color: #8a8a8a;
-        max-width: 560px;
-        margin-bottom: 40px;
-        font-style: italic;
-    }
-
-    .stage-heading {
-        font-size: 1.1rem;
-        letter-spacing: 0.3em;
-        color: #c5a059;
-        text-transform: uppercase;
-        margin-bottom: 24px;
-    }
-
-    .puzzle-text {
-        font-size: 0.95rem;
-        line-height: 1.8;
-        color: #9a9a9a;
-        max-width: 560px;
-        margin-bottom: 26px;
-    }
-
-    .cipher-block {
-        display: inline-block;
-        padding: 14px 28px;
-        border: 1px solid rgba(197, 160, 89, 0.35);
-        background: rgba(197, 160, 89, 0.04);
-        color: #c5a059;
-        font-size: 1.15rem;
-        letter-spacing: 0.2em;
-        margin-bottom: 26px;
-        word-break: break-word;
-    }
-
-    input[type="text"] {
-        width: 100%;
-        max-width: 360px;
-        padding: 14px 16px;
-        background: transparent;
-        border: 1px solid rgba(197, 160, 89, 0.3);
-        color: #e0d6bf;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 1rem;
-        letter-spacing: 0.15em;
-        text-align: center;
-        outline: none;
-        transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        margin-bottom: 18px;
-    }
-
-    input[type="text"]:focus {
-        border-color: #c5a059;
-        box-shadow: 0 0 12px rgba(197, 160, 89, 0.25);
-    }
-
-    input[type="text"]::placeholder {
-        color: #4a4a4a;
-        letter-spacing: 0.1em;
-    }
-
-    .btn {
-        padding: 12px 34px;
-        background: transparent;
-        border: 1px solid #c5a059;
-        color: #c5a059;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 0.9rem;
-        letter-spacing: 0.25em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
-        outline: none;
-    }
-
-    .btn:hover {
-        background: rgba(197, 160, 89, 0.12);
-        box-shadow: 0 0 16px rgba(197, 160, 89, 0.35);
-        color: #e0c887;
-    }
-
-    .btn:active {
-        transform: scale(0.97);
-    }
-
-    .error-msg {
-        margin-top: 16px;
-        font-size: 0.82rem;
-        color: #8b3a3a;
-        letter-spacing: 0.12em;
-        min-height: 20px;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    .error-msg.visible {
-        opacity: 1;
-    }
-
-    .hint-line {
-        margin-top: 22px;
-        font-size: 0.78rem;
-        color: #555;
-        letter-spacing: 0.1em;
-        font-style: italic;
-    }
-
-    .win-heading {
-        font-size: 1.6rem;
-        letter-spacing: 0.35em;
-        color: #c5a059;
-        text-transform: uppercase;
-        margin-bottom: 24px;
-        text-shadow: 0 0 20px rgba(197, 160, 89, 0.4);
-    }
-
-    .typewriter {
-        font-size: 0.9rem;
-        line-height: 1.85;
-        color: #a0a0a0;
-        max-width: 600px;
-        min-height: 140px;
-        text-align: left;
-        white-space: pre-wrap;
-        margin-bottom: 30px;
-        letter-spacing: 0.04em;
-    }
-
-    .typewriter .cursor {
-        display: inline-block;
-        width: 8px;
-        background: #c5a059;
-        margin-left: 2px;
-        animation: blinkCursor 0.8s step-end infinite;
-    }
-
-    @keyframes blinkCursor {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0; }
-    }
-
-    .pgp-block {
-        width: 100%;
-        max-width: 600px;
-        padding: 20px;
-        border: 1px solid rgba(197, 160, 89, 0.2);
-        background: rgba(197, 160, 89, 0.025);
-        color: #7a7a7a;
+    /* ===================== TEXT TYPOGRAPHY ===================== */
+    .title {
         font-size: 0.72rem;
-        line-height: 1.55;
-        letter-spacing: 0.03em;
-        text-align: left;
-        white-space: pre;
-        overflow-x: auto;
-        margin-bottom: 24px;
-    }
-
-    .pgp-block .pgp-header {
-        color: #c5a059;
-    }
-
-    .signature-note {
-        font-size: 0.75rem;
+        letter-spacing: 0.55em;
         color: #555;
-        letter-spacing: 0.15em;
-        font-style: italic;
+        text-transform: uppercase;
+        margin-bottom: 28px;
+        font-weight: 400;
     }
 
-    @media (max-width: 600px) {
-        h1.title {
-            font-size: 1.5rem;
+    .manifesto {
+        font-size: 0.92rem;
+        line-height: 1.95;
+        color: #a8a8a8;
+        max-width: 600px;
+        margin-bottom: 10px;
+        letter-spacing: 0.04em;
+        white-space: pre-line;
+    }
+
+    .manifesto .signature {
+        display: block;
+        margin-top: 14px;
+        color: #666;
+        letter-spacing: 0.2em;
+        font-size: 0.82rem;
+    }
+
+    /* ===================== MINIMAL TERMINAL INPUT ===================== */
+    .terminal-input-wrap {
+        width: 100%;
+        max-width: 480px;
+        margin: 34px auto 0 auto;
+        position: relative;
+    }
+
+    .terminal-input {
+        width: 100%;
+        padding: 10px 0;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(160, 160, 160, 0.35);
+        color: #d0d0d0;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.98rem;
+        letter-spacing: 0.28em;
+        text-align: center;
+        text-transform: uppercase;
+        outline: none;
+        transition: border-color 0.6s ease, color 0.6s ease, box-shadow 0.6s ease, text-shadow 0.6s ease;
+    }
+
+    .terminal-input::placeholder {
+        color: #3a3a3a;
+        letter-spacing: 0.25em;
+        text-transform: none;
+    }
+
+    .terminal-input:focus {
+        border-bottom-color: rgba(200, 200, 200, 0.6);
+    }
+
+    /* Correct answer: phosphor green with smooth glow */
+    .terminal-input.correct {
+        border-bottom-color: #00ff41;
+        color: #00ff41;
+        text-shadow: 0 0 8px rgba(0, 255, 65, 0.6), 0 0 18px rgba(0, 255, 65, 0.25);
+        box-shadow: 0 4px 14px -4px rgba(0, 255, 65, 0.4);
+        transition: border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease, text-shadow 0.4s ease;
+    }
+
+    /* Wrong answer: dim red */
+    .terminal-input.wrong {
+        border-bottom-color: #7a2020;
+        color: #7a2020;
+        text-shadow: 0 0 6px rgba(160, 40, 40, 0.45);
+    }
+
+    .terminal-hint {
+        display: block;
+        margin-top: 16px;
+        font-size: 0.68rem;
+        letter-spacing: 0.25em;
+        color: #3a3a3a;
+        text-transform: uppercase;
+    }
+
+    /* ===================== STAGE 1 PLACEHOLDER ===================== */
+    .stage-header {
+        font-size: 0.95rem;
+        letter-spacing: 0.4em;
+        color: #00ff41;
+        text-transform: uppercase;
+        opacity: 0.65;
+        text-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        margin-bottom: 18px;
+    }
+
+    .stage-subheader {
+        font-size: 0.72rem;
+        letter-spacing: 0.3em;
+        color: #4a6a4a;
+        text-transform: uppercase;
+    }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 640px) {
+        .ouroboros-logo {
+            width: 200px;
+            height: 200px;
+        }
+        .manifesto {
+            font-size: 0.82rem;
+            line-height: 1.85;
+        }
+        .terminal-input {
+            font-size: 0.85rem;
+            letter-spacing: 0.22em;
+        }
+        .stage-header {
+            font-size: 0.78rem;
             letter-spacing: 0.3em;
         }
+    }
+
+    @media (max-width: 420px) {
         .ouroboros-logo {
-            width: 130px;
-            height: 130px;
+            width: 170px;
+            height: 170px;
         }
-        .cipher-block {
-            font-size: 0.95rem;
-            letter-spacing: 0.1em;
-            padding: 12px 16px;
-        }
-        .pgp-block {
-            font-size: 0.6rem;
-        }
-        .typewriter {
-            font-size: 0.8rem;
-        }
-        .win-heading {
-            font-size: 1.15rem;
-            letter-spacing: 0.25em;
+        .manifesto {
+            font-size: 0.76rem;
         }
     }
 </style>
 </head>
 <body>
 
-    <!-- ===================== LANDING PAGE ===================== -->
+    <!-- ============================================================
+         LANDING PAGE — GATEKEEPER KEYWORD
+         The first password is: ETERNAL
+         ============================================================ -->
     <div id="stage-landing" class="stage active">
-        <div class="ouroboros-logo">
-            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <path id="ouroborosPath"
-                        d="M 100 100
-                           m 0 -70
-                           a 70 70 0 1 1 -0.1 0"
-                        fill="none" />
-                </defs>
-                <!-- Outer ring of serpent body -->
-                <circle cx="100" cy="100" r="70" fill="none"
-                    stroke="#c5a059" stroke-width="6"
-                    stroke-dasharray="420 20"
+
+        <!-- Detailed ouroboros SVG: serpent biting its own tail -->
+        <div class="ouroboros-logo" id="logo-ouroboros">
+            <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+
+                <!-- ===== BODY ARC (thick at neck, tapering toward tail) ===== -->
+                <!-- Constructed as an outer circle path with stroke-width varied by two overlapping arcs -->
+                <!-- Main body: thick arc from neck (top-left) all the way around to tail (top-right) -->
+
+                <!-- Outer thick body stroke -->
+                <path
+                    d="M 150 42
+                       A 108 108 0 1 0 252 150
+                       A 108 108 0 0 0 150 42"
+                    fill="none"
+                    stroke="#c8c8c8"
+                    stroke-width="22"
+                    stroke-linecap="round"
+                    opacity="0.18" />
+
+                <!-- Primary body stroke -->
+                <path
+                    d="M 150 42
+                       A 108 108 0 1 1 258 150"
+                    fill="none"
+                    stroke="#b4b4b4"
+                    stroke-width="14"
                     stroke-linecap="round" />
-                <!-- Inner detail ring -->
-                <circle cx="100" cy="100" r="58" fill="none"
-                    stroke="#c5a059" stroke-width="1.5"
-                    stroke-dasharray="4 6" opacity="0.5" />
-                <!-- Serpent head (triangle at top) -->
-                <polygon points="100,18 112,38 88,38"
-                    fill="#c5a059" />
-                <!-- Eyes -->
-                <circle cx="95" cy="30" r="2" fill="#050505" />
-                <circle cx="105" cy="30" r="2" fill="#050505" />
-                <!-- Tail tip approaching head -->
-                <polygon points="100,34 106,26 94,26"
-                    fill="#c5a059" opacity="0.8" />
-                <!-- Inner glyph marks -->
-                <text x="100" y="108" text-anchor="middle"
-                    fill="#c5a059" font-size="22"
+
+                <!-- Tapering tail segment approaching the head -->
+                <path
+                    d="M 258 150
+                       A 108 108 0 0 1 195 55"
+                    fill="none"
+                    stroke="#b4b4b4"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    opacity="0.95" />
+
+                <!-- Extra tail tip curl -->
+                <path
+                    d="M 195 55
+                       Q 172 40 163 30"
+                    fill="none"
+                    stroke="#b4b4b4"
+                    stroke-width="3"
+                    stroke-linecap="round" />
+
+                <!-- ===== DORSAL SCALE PATTERN ===== -->
+                <!-- Small geometric scale marks along the top arc of the body -->
+                <g stroke="#8a8a8a" stroke-width="1.2" fill="none" opacity="0.75">
+                    <path d="M 150 34 L 150 28" />
+                    <path d="M 168 35 L 172 29" />
+                    <path d="M 186 38 L 192 33" />
+                    <path d="M 202 43 L 210 39" />
+                    <path d="M 217 51 L 226 48" />
+                    <path d="M 230 61 L 240 59" />
+                    <path d="M 240 73 L 250 72" />
+                    <path d="M 248 87 L 258 87" />
+                    <path d="M 253 102 L 263 103" />
+                    <path d="M 256 118 L 266 120" />
+                    <path d="M 257 134 L 267 137" />
+                </g>
+
+                <!-- Inner decorative ring (subtle scales / radial ticks) -->
+                <circle cx="150" cy="150" r="90"
+                    fill="none" stroke="#5a5a5a"
+                    stroke-width="0.8"
+                    stroke-dasharray="2 5"
+                    opacity="0.5" />
+
+                <circle cx="150" cy="150" r="78"
+                    fill="none" stroke="#3a3a3a"
+                    stroke-width="0.6"
+                    stroke-dasharray="1 4"
+                    opacity="0.5" />
+
+                <!-- ===== SERPENT HEAD (biting the tail, positioned top-center) ===== -->
+                <g id="serpent-head" transform="translate(150 42) rotate(0)">
+
+                    <!-- Upper jaw (angled down slightly toward the tail) -->
+                    <path
+                        d="M -22 -8
+                           L 0 -18
+                           L 22 -8
+                           L 20 2
+                           L 0 -2
+                           L -20 2 Z"
+                        fill="#c8c8c8" />
+
+                    <!-- Lower jaw (open, catching the tail tip) -->
+                    <path
+                        d="M -20 4
+                           L 0 10
+                           L 20 4
+                           L 18 14
+                           L 0 20
+                           L -18 14 Z"
+                        fill="#a8a8a8" />
+
+                    <!-- Teeth (small triangles along the jaws) -->
+                    <g fill="#e8e8e8">
+                        <polygon points="-14,0 -11,6 -8,0" />
+                        <polygon points="-6,0 -3,6 0,0" />
+                        <polygon points="2,0 5,6 8,0" />
+                        <polygon points="10,0 13,6 16,0" />
+
+                        <polygon points="-14,10 -11,4 -8,10" />
+                        <polygon points="-6,10 -3,4 0,10" />
+                        <polygon points="2,10 5,4 8,10" />
+                        <polygon points="10,10 13,4 16,10" />
+                    </g>
+
+                    <!-- Eye -->
+                    <circle cx="-6" cy="-8" r="3" fill="#000000" />
+                    <circle cx="-6" cy="-8" r="1.3" fill="#c8c8c8" />
+
+                    <!-- Nostril -->
+                    <circle cx="10" cy="-9" r="0.9" fill="#000000" />
+
+                    <!-- Head ridge detail -->
+                    <path
+                        d="M -14 -10 Q 0 -16 14 -10"
+                        fill="none"
+                        stroke="#8a8a8a"
+                        stroke-width="0.8" />
+                </g>
+
+                <!-- ===== TAIL TIP (approaching the mouth from the other side) ===== -->
+                <!-- Small pointed tail entering the serpent's jaws -->
+                <path
+                    d="M 163 30
+                       Q 158 38 152 44"
+                    fill="none"
+                    stroke="#b4b4b4"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    opacity="0.9" />
+
+                <!-- ===== AMBIENT GLYPH IN CENTER (subtle) ===== -->
+                <text x="150" y="158"
+                    text-anchor="middle"
                     font-family="Courier New, monospace"
-                    letter-spacing="4">∞</text>
+                    font-size="26"
+                    letter-spacing="6"
+                    fill="#4a4a4a"
+                    opacity="0.7">∞</text>
             </svg>
         </div>
 
-        <h1 class="title">OUROBOROS-01</h1>
-        <p class="subtitle">The Serpent Devours Its Own Tail</p>
+        <!-- Mysterious Cicada-style manifesto -->
+        <p class="title">OUROBOROS-01</p>
 
-        <p class="philosophy">
-            "Yang pertama adalah yang terakhir, dan yang terakhir adalah yang pertama.
-            Lingkaran tak berujung ini telah ada sebelum kata-kata ditemukan.
-            Mereka yang mencari jawaban harus belajar melihat ke dalam kode,
-            bukan hanya pada permukaan yang tampak."
+        <p class="manifesto">
+Hello.
+
+We are searching for those who can see beyond the endless circle.
+The beginning is the end, and the end is the beginning.
+Seek the hidden truth within the scales.
+
+Good luck.
+            <span class="signature">— 01</span>
         </p>
 
-        <button id="btn-start" class="btn">Mulai Pencarian</button>
-    </div>
-
-    <!-- ===================== STAGE 1 ===================== -->
-    <div id="stage-1" class="stage">
-        <p class="stage-heading">Tahap I — Sandi Kuno</p>
-
-        <p class="puzzle-text">
-            Ular menggigit ekornya sendiri. Setiap huruf bergeser tiga langkah
-            ke depan, sebagaimana waktu yang berputar. Pecahkanlah pesan berikut
-            untuk melanjutkan perjalanan:
-        </p>
-
-        <div class="cipher-block" id="stage1-cipher">KHQ WR SDQ</div>
-
-        <input type="text" id="input-stage1" placeholder="Masukkan jawaban..."
-            autocomplete="off" spellcheck="false" />
-
-        <button id="btn-verify-stage1" class="btn">Verifikasi</button>
-
-        <p id="error-stage1" class="error-msg"></p>
-
-        <p class="hint-line">Petunjuk: Geser setiap huruf 3 posisi ke belakang.</p>
-    </div>
-
-    <!-- ===================== STAGE 2 ===================== -->
-    <div id="stage-2" class="stage">
-        <p class="stage-heading">Tahap II — Yang Tersembunyi</p>
-
-        <p class="puzzle-text">
-            Apa yang tampak hanyalah kulit. Yang sesungguhnya tersembunyi
-            di balik lapisan-lapisan yang tak terlihat oleh mata biasa.
-            Periksa sumber halaman ini dengan teliti — di sanalah kunci kedua bersemayam.
-        </p>
-
-        <input type="text" id="input-stage2" placeholder="Masukkan kata sandi..."
-            autocomplete="off" spellcheck="false" />
-
-        <button id="btn-verify-stage2" class="btn">Verifikasi</button>
-
-        <p id="error-stage2" class="error-msg"></p>
-
-        <p class="hint-line">Petunjuk: Lihatlah ke dalam kode sumber (Ctrl+U).</p>
-    </div>
-
-    <!-- ===================== LAYAR KEMENANGAN ===================== -->
-    <div id="stage-win" class="stage">
-        <p class="win-heading">Kau Telah Lulus</p>
-
-        <div id="typewriter-output" class="typewriter"></div>
-
-        <div class="pgp-block">
------BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-The circle is complete. You have proven yourself worthy of
-the knowledge that has been guarded since before memory.
-The serpent returns to its origin, and so must you.
-
-  "We are all seeds of the same tree.
-   The roots are hidden, but the fruit is yours."
-
-  — OUROBOROS-01, Guardian of the Cycle
-
------BEGIN PGP SIGNATURE-----
-Version: OUROBOROS-01 / Cicada-Style
-
-iQIzBAEBCAAdFiEEouroboros01signaturekeyhash0000000000
-FAkeSignatureBlockForVisualPurposesOnlyNotRealCryptography
-OUROBOROS01CICADA3301OUROBOROS01CICADA3301OUROBOROS01CIC
-ADA3301OUROBOROS01CICADA3301OUROBOROS01CICADA3301OUROBOR
-OS01CICADA3301OUROBOROS01CICADA3301OUROBOROS01CICADA3301
-OUROBOROS01CICADA3301OUROBOROS01CICADA3301OUROBOROS01CIC
-ADA3301OUROBOROS01CICADA3301OUROBOROS01CICADA3301OUROBOR
-OS01CICADA3301OUROBOROS01CICADA3301OUROBOROS01CICADA3301
-=OURO
------END PGP SIGNATURE-----
+        <!-- Minimalist terminal-style input (auto-focused) -->
+        <div class="terminal-input-wrap">
+            <input
+                type="text"
+                id="landing-input"
+                class="terminal-input"
+                placeholder="ENTER KEYWORD"
+                autocomplete="off"
+                spellcheck="false"
+                autocapitalize="off" />
+            <span class="terminal-hint">SYSTEM AWAITS THE FIRST WORD</span>
         </div>
-
-        <p class="signature-note">— Tanda tangan ini bukanlah kebetulan. —</p>
     </div>
 
     <!-- ============================================================
-         KUNCI TAHAP 2:  SERPENTIS_AETERNUM
+         STAGE 01 — PLACEHOLDER (to be developed later)
          ============================================================ -->
-             <script>
-        (function () {
+    <div id="stage-1" class="stage">
+        <p class="stage-header">STAGE 01 // AWAITING SEQUENCE</p>
+        <p class="stage-subheader">The gate has opened. The next trial has not yet been written.</p>
+    </div>
+
+    <!-- ============================================================
+         HIDDEN HINT — read the source code, seeker.
+         The keyword of the first gate is: ETERNAL
+         ============================================================ -->
+
+    <script>
+               (function () {
             "use strict";
 
-            // ---------- Konstanta jawaban ----------
-            var ANSWER_STAGE1 = "HENTOPAN";
-            var ANSWER_STAGE2 = "SERPENTIS_AETERNUM";
+            // ===================== CONFIG =====================
+            var LANDING_KEYWORD = "ETERNAL";
 
-            // ---------- Elemen DOM ----------
+            // ===================== DOM ELEMENTS =====================
             var stageLanding = document.getElementById("stage-landing");
             var stage1 = document.getElementById("stage-1");
-            var stage2 = document.getElementById("stage-2");
-            var stageWin = document.getElementById("stage-win");
+            var landingInput = document.getElementById("landing-input");
+            var ouroborosLogo = document.getElementById("logo-ouroboros");
 
-            var btnStart = document.getElementById("btn-start");
+            // ===================== STATE =====================
+            var isTransitioning = false;
+            var lastInputValue = "";
 
-            var inputStage1 = document.getElementById("input-stage1");
-            var btnVerifyStage1 = document.getElementById("btn-verify-stage1");
-            var errorStage1 = document.getElementById("error-stage1");
-
-            var inputStage2 = document.getElementById("input-stage2");
-            var btnVerifyStage2 = document.getElementById("btn-verify-stage2");
-            var errorStage2 = document.getElementById("error-stage2");
-
-            var typewriterOutput = document.getElementById("typewriter-output");
-
-            // ---------- Fungsi utilitas ----------
+            // ===================== UTILITIES =====================
             function normalize(str) {
-                return str
+                return String(str)
                     .toUpperCase()
                     .replace(/[^A-Z0-9]/g, "");
             }
 
-            function showStage(targetStage) {
-                var allStages = [stageLanding, stage1, stage2, stageWin];
-                for (var i = 0; i < allStages.length; i++) {
-                    allStages[i].classList.remove("active");
-                }
-                targetStage.classList.add("active");
-                // Reset animasi fade-in dengan memaksa reflow
-                void targetStage.offsetWidth;
-                targetStage.style.animation = "none";
-                void targetStage.offsetWidth;
-                targetStage.style.animation = "";
-            }
-
             function triggerShake(element) {
                 element.classList.remove("shake");
+                // Force reflow so animation restarts cleanly
                 void element.offsetWidth;
                 element.classList.add("shake");
             }
 
-            function setError(errorEl, message) {
-                errorEl.textContent = message;
-                errorEl.classList.add("visible");
+            function fadeOutStage(stage, callback) {
+                stage.classList.add("fading-out");
+                setTimeout(function () {
+                    stage.classList.remove("active");
+                    stage.classList.remove("fading-out");
+                    if (typeof callback === "function") {
+                        callback();
+                    }
+                }, 1200);
             }
 
-            function clearError(errorEl) {
-                errorEl.textContent = "";
-                errorEl.classList.remove("visible");
+            function showStage(targetStage) {
+                targetStage.classList.add("active");
+                // Ensure initial transition state is applied before paint
+                void targetStage.offsetWidth;
             }
 
-            // ---------- Logika Landing ----------
-            btnStart.addEventListener("click", function () {
-                showStage(stage1);
-                inputStage1.focus();
-            });
-
-            // ---------- Logika Stage 1 ----------
-            function verifyStage1() {
-                var raw = inputStage1.value;
-                var normalized = normalize(raw);
-
-                if (normalized === ANSWER_STAGE1) {
-                    clearError(errorStage1);
-                    showStage(stage2);
-                    inputStage2.focus();
-                } else {
-                    setError(
-                        errorStage1,
-                        ">> Sandi tidak terpecahkan. Ular kembali menggigit ekornya..."
-                    );
-                    triggerShake(stage1);
-                }
-            }
-
-            btnVerifyStage1.addEventListener("click", verifyStage1);
-
-            inputStage1.addEventListener("keydown", function (e) {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    verifyStage1();
-                }
-            });
-
-            // ---------- Logika Stage 2 ----------
-            function verifyStage2() {
-                var raw = inputStage2.value;
-                var normalized = normalize(raw);
-
-                if (normalized === ANSWER_STAGE2) {
-                    clearError(errorStage2);
-                    showStage(stageWin);
-                    startTypewriter();
-                } else {
-                    setError(
-                        errorStage2,
-                        ">> Kau belum melihat cukup dalam. Kode sumber menyimpan rahasia..."
-                    );
-                    triggerShake(stage2);
-                }
-            }
-
-            btnVerifyStage2.addEventListener("click", verifyStage2);
-
-            inputStage2.addEventListener("keydown", function (e) {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    verifyStage2();
-                }
-            });
-
-            // ---------- Efek Typewriter ----------
-            var typewriterStarted = false;
-
-            function startTypewriter() {
-                if (typewriterStarted) {
+            // ===================== CORRECT ANSWER HANDLER =====================
+            function handleCorrectAnswer() {
+                if (isTransitioning) {
                     return;
                 }
-                typewriterStarted = true;
+                isTransitioning = true;
 
-                var lines = [
-                    "Sistem mengakui keberadaanmu.",
-                    "",
-                    "Kau telah memecahkan dua lapisan sandi yang menjaga gerbang ini.",
-                    "Sang Ular kini berputar lebih cepat, dan lingkarannya semakin terang.",
-                    "",
-                    "Namun ketahuilah: setiap akhir adalah awal yang lain.",
-                    "Pengetahuan yang kau peroleh bukanlah tujuan — ia hanyalah awal dari",
-                    "pencarian yang lebih panjang, yang tak pernah benar-benar berakhir.",
-                    "",
-                    "Selamat datang di lingkaran, sang pencari."
-                ];
+                // Paint input green with smooth transition
+                landingInput.classList.remove("wrong");
+                landingInput.classList.add("correct");
+                landingInput.disabled = true;
+                landingInput.blur();
 
-                var fullText = lines.join("\n");
-                var index = 0;
+                // Subtle logo pulse to reinforce transition
+                ouroborosLogo.style.filter =
+                    "drop-shadow(0 0 14px rgba(0, 255, 65, 0.35))";
 
-                typewriterOutput.innerHTML = "";
-
-                var textSpan = document.createElement("span");
-                var cursorSpan = document.createElement("span");
-                cursorSpan.className = "cursor";
-                cursorSpan.textContent = "\u00A0";
-
-                typewriterOutput.appendChild(textSpan);
-                typewriterOutput.appendChild(cursorSpan);
-
-                var intervalId = setInterval(function () {
-                    if (index < fullText.length) {
-                        textSpan.textContent += fullText.charAt(index);
-                        index++;
-                    } else {
-                        clearInterval(intervalId);
-                        // Cursor tetap berkedip
-                    }
-                }, 42);
+                // Wait 1.2s, then fade out landing and fade in stage 1
+                setTimeout(function () {
+                    fadeOutStage(stageLanding, function () {
+                        showStage(stage1);
+                        isTransitioning = false;
+                    });
+                }, 1200);
             }
 
-            // ---------- Inisialisasi ----------
-            // Pastikan hanya landing yang aktif saat awal
-            showStage(stageLanding);
+            // ===================== WRONG ANSWER HANDLER =====================
+            function handleWrongAnswer() {
+                landingInput.classList.remove("correct");
+                landingInput.classList.add("wrong");
 
-            // Fokus awal pada tombol mulai
-            btnStart.focus();
+                // Shake the input wrap so the visual focus is the field itself
+                var wrap = landingInput.parentElement;
+                triggerShake(wrap);
+                triggerShake(landingInput);
+
+                // Clear the wrong state after the shake settles
+                setTimeout(function () {
+                    landingInput.classList.remove("wrong");
+                    landingInput.value = "";
+                    landingInput.focus();
+                }, 700);
+            }
+
+            // ===================== CHECK LOGIC =====================
+            function checkAnswer(rawValue) {
+                var normalized = normalize(rawValue);
+                return normalized === LANDING_KEYWORD;
+            }
+
+            // Real-time auto-detection: correct answer triggers immediately
+            // without needing Enter, giving the smooth green + transition flow.
+            landingInput.addEventListener("input", function () {
+                if (isTransitioning) {
+                    return;
+                }
+
+                var current = landingInput.value;
+
+                // Reset previous wrong state on typing
+                if (landingInput.classList.contains("wrong")) {
+                    landingInput.classList.remove("wrong");
+                }
+
+                if (current.trim() === "") {
+                    lastInputValue = "";
+                    return;
+                }
+
+                if (checkAnswer(current)) {
+                    handleCorrectAnswer();
+                }
+
+                lastInputValue = current;
+            });
+
+            // Enter key: confirms the answer (and triggers shake if wrong)
+            landingInput.addEventListener("keydown", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+
+                    if (isTransitioning) {
+                        return;
+                    }
+
+                    var current = landingInput.value;
+
+                    if (current.trim() === "") {
+                        triggerShake(landingInput.parentElement);
+                        return;
+                    }
+
+                    if (checkAnswer(current)) {
+                        handleCorrectAnswer();
+                    } else {
+                        handleWrongAnswer();
+                    }
+                }
+            });
+
+            // ===================== INIT =====================
+            function init() {
+                // Landing stage is active by default via HTML class.
+                // Autofocus the terminal input so the player can type right away.
+                window.setTimeout(function () {
+                    landingInput.focus();
+                }, 400);
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
         })();
     </script>
 </body>
